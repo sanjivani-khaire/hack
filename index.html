@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalized Diet Plan Generator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        header {
+            background: #4CAF50;
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .gender-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .gender-option {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .gender-option.selected {
+            border-color: #4CAF50;
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .gender-option input {
+            display: none;
+        }
+
+        .gender-option span {
+            margin-left: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .result-container {
+            display: none;
+            padding: 30px;
+            background: #f9f9f9;
+            border-radius: 0 0 15px 15px;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #4CAF50;
+        }
+
+        .diet-plan {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .meal-section {
+            margin-bottom: 25px;
+        }
+
+        .meal-section h3 {
+            color: #4CAF50;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .meal-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .disclaimer {
+            margin-top: 25px;
+            padding: 15px;
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            font-size: 14px;
+        }
+
+        .back-button {
+            background: #f44336;
+            margin-top: 20px;
+        }
+
+        .back-button:hover {
+            background: #d32f2f;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .form-container, .result-container {
+                padding: 20px;
+            }
+            
+            .gender-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Personalized Diet Plan</h1>
+            <p>Enter your details to get a customized nutrition plan</p>
+        </header>
+
+        <div class="form-container">
+            <form id="dietForm" action="https://api.web3forms.com/submit" method="POST">
+                <input type="hidden" name="access_key" value="5cd0b8fe-1a25-41e1-b589-122059a0cfb1">
+                <input type="hidden" name="subject" value="New Diet Plan Request">
+                <input type="hidden" name="from_name" value="Diet Plan App">
+                <input type="checkbox" name="botcheck" style="display: none;">
+                
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" name="age" placeholder="Enter your age" min="15" max="100" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <div class="gender-group">
+                        <label class="gender-option" id="gender-male">
+                            <input type="radio" name="gender" value="Male">
+                            <span>Male</span>
+                        </label>
+                        <label class="gender-option" id="gender-female">
+                            <input type="radio" name="gender" value="Female">
+                            <span>Female</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="weight">Weight (kg)</label>
+                    <input type="number" id="weight" name="weight" placeholder="Enter your weight" min="30" max="200" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="height">Height (cm)</label>
+                    <input type="number" id="height" name="height" placeholder="Enter your height" min="100" max="250" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="health-issues">Health Issues (if any)</label>
+                    <input type="text" id="health-issues" name="health_issues" placeholder="e.g., Diabetes, Hypertension">
+                </div>
+
+                <div class="form-group">
+                    <label for="target">Goal</label>
+                    <select id="target" name="target" required>
+                        <option value="" disabled selected>Select your goal</option>
+                        <option value="Weight Loss">Weight Loss</option>
+                        <option value="Weight Gain">Weight Gain</option>
+                        <option value="Maintain Weight">Maintain Weight</option>
+                        <option value="Muscle Building">Muscle Building</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="activity">Activity Level</label>
+                    <select id="activity" name="activity_level" required>
+                        <option value="" disabled selected>Select your activity level</option>
+                        <option value="Sedentary">Sedentary (little or no exercise)</option>
+                        <option value="Light">Light (exercise 1-3 days/week)</option>
+                        <option value="Moderate">Moderate (exercise 3-5 days/week)</option>
+                        <option value="Active">Active (exercise 6-7 days/week)</option>
+                        <option value="Very Active">Very Active (hard exercise daily)</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="submit-btn">Generate Diet Plan</button>
+            </form>
+            
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+                <p>Generating your personalized diet plan...</p>
+            </div>
+        </div>
+
+        <div class="result-container" id="result-container">
+            <div class="result-header">
+                <h2>Your Personalized Diet Plan</h2>
+                <p>Designed specifically for your body and goals</p>
+            </div>
+            
+            <div class="diet-plan" id="diet-plan">
+                <!-- Diet plan will be inserted here by JavaScript -->
+            </div>
+            
+            <div class="disclaimer">
+                <p><strong>Disclaimer:</strong> This diet plan is generated based on the information you provided. It's recommended to consult with a healthcare professional or registered dietitian before making significant changes to your diet, especially if you have existing health conditions.</p>
+            </div>
+            
+            <button class="back-button" id="back-button">Back to Form</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('dietForm');
+            const resultContainer = document.getElementById('result-container');
+            const dietPlan = document.getElementById('diet-plan');
+            const loading = document.getElementById('loading');
+            const backButton = document.getElementById('back-button');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            // Gender selection
+            const genderOptions = document.querySelectorAll('.gender-option');
+            genderOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    genderOptions.forEach(opt => opt.classList.remove('selected'));
+                    this.classList.add('selected');
+                    const radio = this.querySelector('input[type="radio"]');
+                    radio.checked = true;
+                });
+            });
+            
+            // Form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Show loading
+                loading.style.display = 'block';
+                submitBtn.disabled = true;
+                
+                // Get form values
+                const name = document.getElementById('name').value;
+                const age = document.getElementById('age').value;
+                const weight = document.getElementById('weight').value;
+                const height = document.getElementById('height').value;
+                const healthIssues = document.getElementById('health-issues').value;
+                const target = document.getElementById('target').value;
+                const activity = document.getElementById('activity').value;
+                const gender = document.querySelector('input[name="gender"]:checked')?.value || 'Not specified';
+                
+                // Send data to Web3Forms
+                const formData = new FormData(form);
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Form submitted successfully:', data);
+                })
+                .catch(error => {
+                    console.error('Error submitting form:', error);
+                });
+                
+                // Generate diet plan based on inputs
+                setTimeout(() => {
+                    generateDietPlan(name, age, gender, weight, height, healthIssues, target, activity);
+                    loading.style.display = 'none';
+                    form.style.display = 'none';
+                    resultContainer.style.display = 'block';
+                    submitBtn.disabled = false;
+                }, 2000);
+            });
+            
+            // Back button
+            backButton.addEventListener('click', function() {
+                resultContainer.style.display = 'none';
+                form.style.display = 'block';
+            });
+            
+            // Generate diet plan function
+            function generateDietPlan(name, age, gender, weight, height, healthIssues, target, activity) {
+                // Calculate BMI
+                const heightInMeters = height / 100;
+                const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(1);
+                
+                // Calculate daily calorie needs (simplified Harris-Benedict equation)
+                let bmr;
+                if (gender === 'Male') {
+                    bmr = 88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age);
+                } else {
+                    bmr = 447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age);
+                }
+                
+                // Apply activity multiplier
+                const activityMultipliers = {
+                    'Sedentary': 1.2,
+                    'Light': 1.375,
+                    'Moderate': 1.55,
+                    'Active': 1.725,
+                    'Very Active': 1.9
+                };
+                
+                let calorieNeeds = bmr * activityMultipliers[activity];
+                
+                // Adjust calories based on target
+                if (target === 'Weight Loss') {
+                    calorieNeeds *= 0.8; // 20% deficit
+                } else if (target === 'Weight Gain') {
+                    calorieNeeds *= 1.2; // 20% surplus
+                } else if (target === 'Muscle Building') {
+                    calorieNeeds *= 1.1; // 10% surplus
+                }
+                
+                calorieNeeds = Math.round(calorieNeeds);
+                
+                // Generate diet plan based on target
+                let planHTML = `
+                    <div class="user-summary">
+                        <h3>User Summary</h3>
+                        <p><strong>Name:</strong> ${name}</p>
+                        <p><strong>Age:</strong> ${age} years</p>
+                        <p><strong>Gender:</strong> ${gender}</p>
+                        <p><strong>Weight:</strong> ${weight} kg</p>
+                        <p><strong>Height:</strong> ${height} cm</p>
+                        <p><strong>BMI:</strong> ${bmi}</p>
+                        <p><strong>Health Issues:</strong> ${healthIssues || 'None reported'}</p>
+                        <p><strong>Goal:</strong> ${target}</p>
+                        <p><strong>Activity Level:</strong> ${activity}</p>
+                        <p><strong>Daily Calorie Target:</strong> ${calorieNeeds} calories</p>
+                    </div>
+                `;
+                
+                if (target === 'Weight Loss') {
+                    planHTML += `
+                        <div class="meal-section">
+                            <h3>Weight Loss Diet Plan</h3>
+                            <p>This plan focuses on creating a calorie deficit while maintaining proper nutrition.</p>
+                            
+                            <div class="meal-item">
+                                <h4>Breakfast (approx. 400 calories)</h4>
+                                <p>2 boiled eggs + 1 slice whole grain toast + 1 cup green tea</p>
+                                <p>Or: 1 bowl oatmeal with berries + 1 tablespoon almond butter</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Mid-Morning Snack (approx. 150 calories)</h4>
+                                <p>1 apple + 10 almonds</p>
+                                <p>Or: 1 cup Greek yogurt</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Lunch (approx. 500 calories)</h4>
+                                <p>Grilled chicken breast (150g) + large salad with olive oil dressing + 1/2 cup quinoa</p>
+                                <p>Or: Lentil soup + 1 small whole grain roll + steamed vegetables</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Afternoon Snack (approx. 150 calories)</h4>
+                                <p>Vegetable sticks with hummus</p>
+                                <p>Or: Protein shake with water</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Dinner (approx. 400 calories)</h4>
+                                <p>Baked salmon (150g) + roasted vegetables + small sweet potato</p>
+                                <p>Or: Tofu stir-fry with plenty of vegetables + 1/2 cup brown rice</p>
+                            </div>
+                        </div>
+                    `;
+                } else if (target === 'Weight Gain') {
+                    planHTML += `
+                        <div class="meal-section">
+                            <h3>Weight Gain Diet Plan</h3>
+                            <p>This plan focuses on calorie-dense nutritious foods to support healthy weight gain.</p>
+                            
+                            <div class="meal-item">
+                                <h4>Breakfast (approx. 600 calories)</h4>
+                                <p>3-egg omelet with cheese and vegetables + 2 slices whole grain toast with avocado + 1 glass whole milk</p>
+                                <p>Or: Large bowl of oatmeal with nuts, seeds, and banana + protein shake</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Mid-Morning Snack (approx. 300 calories)</h4>
+                                <p>Handful of nuts and dried fruits + 1 cup full-fat yogurt</p>
+                                <p>Or: Peanut butter sandwich on whole grain bread</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Lunch (approx. 700 calories)</h4>
+                                <p>Grilled chicken (200g) + 1 cup quinoa + vegetables with olive oil + 1 glass fruit juice</p>
+                                <p>Or: Pasta with meat sauce + side salad + whole grain roll</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Afternoon Snack (approx. 300 calories)</h4>
+                                <p>Protein shake with milk + banana</p>
+                                <p>Or: Trail mix with nuts, seeds, and dark chocolate</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Dinner (approx. 600 calories)</h4>
+                                <p>Salmon (200g) + roasted potatoes + steamed vegetables with butter</p>
+                                <p>Or: Beef stir-fry with vegetables + 1 cup brown rice</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Evening Snack (approx. 200 calories)</h4>
+                                <p>Cottage cheese with fruit</p>
+                                <p>Or: Glass of whole milk with a tablespoon of peanut butter</p>
+                            </div>
+                        </div>
+                    `;
+                } else if (target === 'Muscle Building') {
+                    planHTML += `
+                        <div class="meal-section">
+                            <h3>Muscle Building Diet Plan</h3>
+                            <p>This plan focuses on high protein intake with adequate calories to support muscle growth.</p>
+                            
+                            <div class="meal-item">
+                                <h4>Breakfast (approx. 550 calories)</h4>
+                                <p>4-egg omelet with vegetables + 2 slices whole grain toast + 1 glass milk</p>
+                                <p>Or: Protein pancakes with Greek yogurt and berries</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Mid-Morning Snack (approx. 250 calories)</h4>
+                                <p>Protein shake + handful of almonds</p>
+                                <p>Or: Cottage cheese with pineapple</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Lunch (approx. 650 calories)</h4>
+                                <p>Grilled chicken breast (200g) + 1 cup brown rice + steamed vegetables</p>
+                                <p>Or: Lean beef with sweet potato + large salad</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Pre-Workout Snack (approx. 200 calories)</h4>
+                                <p>Banana + tablespoon of almond butter</p>
+                                <p>Or: Greek yogurt with berries</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Post-Workout (approx. 300 calories)</h4>
+                                <p>Protein shake with banana</p>
+                                <p>Or: Chocolate milk + handful of nuts</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Dinner (approx. 600 calories)</h4>
+                                <p>Baked salmon (200g) + quinoa + roasted vegetables</p>
+                                <p>Or: Turkey breast with whole grain pasta and marinara sauce</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Evening Snack (approx. 200 calories)</h4>
+                                <p>Cottage cheese with chia seeds</p>
+                                <p>Or: Casein protein pudding</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Maintenance plan
+                    planHTML += `
+                        <div class="meal-section">
+                            <h3>Weight Maintenance Diet Plan</h3>
+                            <p>This plan focuses on balanced nutrition to maintain your current weight.</p>
+                            
+                            <div class="meal-item">
+                                <h4>Breakfast (approx. 450 calories)</h4>
+                                <p>2 boiled eggs + 1 slice whole grain toast + avocado + 1 cup green tea</p>
+                                <p>Or: Oatmeal with berries and a tablespoon of nuts</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Mid-Morning Snack (approx. 150 calories)</h4>
+                                <p>Apple with peanut butter</p>
+                                <p>Or: Greek yogurt</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Lunch (approx. 550 calories)</h4>
+                                <p>Grilled chicken (150g) + quinoa salad with vegetables</p>
+                                <p>Or: Lentil soup + whole grain roll + side salad</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Afternoon Snack (approx. 150 calories)</h4>
+                                <p>Handful of nuts</p>
+                                <p>Or: Vegetable sticks with hummus</p>
+                            </div>
+                            
+                            <div class="meal-item">
+                                <h4>Dinner (approx. 500 calories)</h4>
+                                <p>Baked fish + roasted vegetables + small sweet potato</p>
+                                <p>Or: Stir-fried tofu with vegetables + 1/2 cup brown rice</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Add general recommendations
+                planHTML += `
+                    <div class="meal-section">
+                        <h3>General Recommendations</h3>
+                        <div class="meal-item">
+                            <h4>Hydration</h4>
+                            <p>Drink at least 8-10 glasses of water daily. Increase intake if you're physically active.</p>
+                        </div>
+                        
+                        <div class="meal-item">
+                            <h4>Portion Control</h4>
+                            <p>Pay attention to portion sizes. Use measuring cups or a food scale initially to understand proper portions.</p>
+                        </div>
+                        
+                        <div class="meal-item">
+                            <h4>Meal Timing</h4>
+                            <p>Try to eat every 3-4 hours to maintain energy levels and control hunger.</p>
+                        </div>
+                        
+                        <div class="meal-item">
+                            <h4>Food Quality</h4>
+                            <p>Focus on whole, unprocessed foods: lean proteins, whole grains, healthy fats, and plenty of fruits and vegetables.</p>
+                        </div>
+                    </div>
+                `;
+                
+                dietPlan.innerHTML = planHTML;
+            }
+        });
+    </script>
+</body>
+</html>
